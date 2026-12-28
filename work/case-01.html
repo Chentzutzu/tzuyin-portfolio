@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Invoice History — TzuYin</title>
+  <meta name="description" content="Case study: making bills transparent and the digital billing journey easy to follow for small business customers.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400,0,0&family=Figtree:wght@400;500;600&display=swap">
+  <style>
+/* ==========================================================
+   TzuYin — Design tokens
+   Single source of truth. Change a value here and every page
+   updates. Monochrome by intent: greys carry hierarchy only.
+   ========================================================== */
+
+:root {
+  /* Colour */
+  --white: #ffffff;
+  --ink: #111111;          /* primary text, rules that matter */
+  --ink-2: #4a4a4a;        /* secondary text */
+  --ink-3: #8a8a8a;        /* labels, meta, captions */
+  --line: #e6e6e6;         /* hairlines, borders */
+  --fill: #f4f4f4;         /* image placeholders, subtle surfaces */
+
+  /* Decorative pastels — accents only, never for text */
+  --pink: #f6b5c6;
+  --butter: #f8dc86;
+  --mint: #a6dfc4;
+  --lilac: #c8b8f2;
+
+  /* Type */
+  --font: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --fs-xs: 0.75rem;     /* 12 — labels */
+  --fs-sm: 0.875rem;    /* 14 — meta, captions */
+  --fs-base: 1rem;      /* 16 — body */
+  --fs-md: 1.25rem;     /* 20 — lead text */
+  --fs-lg: 1.75rem;     /* 28 — section titles */
+  --fs-xl: clamp(2rem, 4.5vw, 3rem);       /* page titles */
+  --fs-hero: clamp(2.5rem, 7vw, 5.25rem);  /* home hero */
+
+  --lh-tight: 1.05;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+
+  --tracking-tight: -0.035em;
+  --tracking-label: 0;
+
+  /* Space (8pt scale) */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 4rem;
+  --s-7: 6rem;
+  --s-8: 8rem;
+
+  /* Layout */
+  --max: 1200px;
+  --measure: 65ch;
+  --gutter-x: clamp(16px, 4vw, 48px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 180ms;
+}
+
+</style>
+  <style>
+/* ==========================================================
+   Base — reset, typography, layout, shared components
+   ========================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+::selection { background: var(--butter); color: var(--ink); }
+
+/* Pastel highlighter mark, used sparingly */
+.mark {
+  background: linear-gradient(transparent 58%, var(--mark, var(--butter)) 58%, var(--mark, var(--butter)) 92%, transparent 92%);
+  padding-inline: 0.06em;
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-left: max(var(--gutter-x), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter-x), env(safe-area-inset-right, 0px));
+}
+
+.section { padding-block: var(--s-7); border-top: 1px solid var(--line); }
+.section:first-of-type { border-top: 0; }
+
+/* Two-column: label rail + content */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--s-4);
+}
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+}
+
+/* ---------- Type helpers ---------- */
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  color: var(--ink-3);
+}
+
+.lead { font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--ink-2); max-width: 40ch; }
+.prose { max-width: var(--measure); color: var(--ink-2); }
+.prose p + p { margin-top: var(--s-2); }
+.muted { color: var(--ink-3); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Placeholder copy: greyed so unfinished text is easy to spot. Remove the class when real copy goes in. */
+.ph { color: var(--ink-3); }
+
+/* ---------- Header: floating glass toggle ---------- */
+
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  padding-block: 12px;
+  pointer-events: none;            /* only the chips catch clicks */
+}
+.site-header .wrap {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+}
+.glass {
+  background: rgba(246, 246, 246, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  box-shadow: 0 8px 24px -12px rgba(17, 17, 17, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+}
+.brand {
+  justify-self: start;
+  pointer-events: auto;
+  display: grid; place-items: center;
+  width: 58px; height: 58px;
+  margin-block: -6px;
+  margin-left: -8px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(244, 244, 244, 0);
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: transform var(--dur) var(--ease), background 300ms var(--ease), border-color 300ms var(--ease),
+              box-shadow 300ms var(--ease), backdrop-filter 300ms var(--ease), -webkit-backdrop-filter 300ms var(--ease);
+}
+.brand:hover { transform: scale(1.06); }
+.logo { width: 38px; height: 38px; overflow: visible; transform: translate(-2px, -2px); }
+/* Logo: Option B — black flow line with a lilac dot */
+.logo-dot { fill: var(--lilac); }
+
+.nav {
+  position: relative;
+  pointer-events: auto;
+  display: flex; gap: 2px;
+  padding: 4px;
+  font-size: var(--fs-sm);
+}
+.nav a {
+  position: relative; z-index: 1;
+  padding: 7px 16px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: color var(--dur) var(--ease);
+}
+.nav a:hover, .nav a.is-target { color: var(--ink); }
+.nav a[aria-current] { color: var(--ink); }
+/* Without JS the current item gets the white thumb directly */
+.nav:not(.has-thumb) a[aria-current] {
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.1), 0 4px 12px rgba(17, 17, 17, 0.08);
+}
+.nav-thumb {
+  position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.1), 0 4px 12px rgba(17, 17, 17, 0.08);
+  opacity: 0;
+  transition: transform 320ms var(--ease), width 320ms var(--ease), opacity 200ms var(--ease);
+}
+.nav-thumb.is-on { opacity: 1; }
+.nav-thumb.no-anim { transition: none; }
+
+@media (max-width: 560px) {
+  .nav a { padding: 7px 10px; }
+}
+
+/* ---------- Buttons & links ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 44px;
+  padding-inline: var(--s-3);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--white);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--white); color: var(--ink); }
+.btn--ghost { background: var(--white); color: var(--ink); }
+.btn--ghost:hover { background: var(--ink); color: var(--white); }
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+}
+.link-arrow .arr { transition: transform var(--dur) var(--ease); }
+.link-arrow:hover .arr { transform: translateX(4px); }
+
+/* ---------- Image placeholder ---------- */
+
+.media {
+  background: var(--fill);
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer { border-top: 1px solid var(--line); padding-block: var(--s-6) var(--s-4); }
+.footer-cta { display: grid; gap: var(--s-3); padding-bottom: var(--s-6); }
+.footer-cta h2 { font-size: var(--fs-xl); line-height: var(--lh-tight); max-width: 18ch; }
+.footer-cta .email {
+  font-size: var(--fs-md); font-weight: 500; border-bottom: 1px solid var(--ink); justify-self: start; overflow-wrap: anywhere;
+  background: linear-gradient(var(--mint), var(--mint)) no-repeat left bottom / 0% 45%;
+  transition: background-size 320ms var(--ease);
+}
+.footer-cta .email:hover { background-size: 100% 45%; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2);
+  padding-top: var(--s-3); border-top: 1px solid var(--line);
+  font-size: var(--fs-sm); color: var(--ink-3);
+}
+.footer-bottom nav { display: flex; gap: var(--s-3); }
+.footer-bottom a:hover { color: var(--ink); }
+.site-footer { padding-block: var(--s-4); }
+.site-footer .footer-bottom { border-top: 0; padding-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+</style>
+  <style>
+/* ==========================================================
+   Case study template — built to be scanned
+   Title → Metrics → Role/Timeline → Hero visual →
+   01 Problem → 02 Process → 03 Solution → Next project
+   Light text, large visuals.
+   ========================================================== */
+
+/* ---------- Header ---------- */
+
+.cs-head { padding-block: var(--s-5) var(--s-5); }
+.cs-head .back { font-size: var(--fs-sm); color: var(--ink-3); display: inline-block; margin-bottom: var(--s-3); }
+.cs-head .back:hover { color: var(--ink); }
+.cs-head h1 { font-size: var(--fs-lg); line-height: var(--lh-snug); max-width: 18ch; }
+.cs-head .lead { margin-top: var(--s-2); max-width: 46ch; }
+
+/* ---------- Metrics strip ---------- */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--s-4);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.metric { padding: var(--s-3) var(--s-3) var(--s-3) 0; display: grid; gap: 6px; align-content: start; }
+.metric + .metric { padding-left: var(--s-3); border-left: 1px solid var(--line); }
+.metric strong {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.metric span { font-size: var(--fs-sm); color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; }
+.metric span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex: none; }
+.metric:nth-child(1) { --dot: var(--pink); }
+.metric:nth-child(2) { --dot: var(--mint); }
+.metric:nth-child(3) { --dot: var(--lilac); }
+@media (max-width: 640px) {
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+  .metric { padding: var(--s-3) 0; }
+  .metric + .metric { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* ---------- Role / timeline ---------- */
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.meta dt { margin-bottom: 4px; }
+.meta dd { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
+@media (max-width: 760px) { .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Visual frames ---------- */
+
+.cs-hero { margin-bottom: var(--s-5); }
+
+.shot {
+  display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+  background: var(--fill); color: var(--ink-3); font: inherit; font-size: var(--fs-sm);
+  border-radius: 6px; overflow: hidden;
+  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
+}
+.shot:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(17, 17, 17, 0.35); }
+.shot .ph-box { display: grid; place-items: center; width: 100%; height: 100%; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.ratio-hero { aspect-ratio: 16 / 9; }
+.ratio-card { aspect-ratio: 4 / 3; }
+
+/* ---------- Sections ---------- */
+
+.cs-section { padding-block: var(--s-7); border-top: 1px solid var(--line); }
+.cs-label {
+  display: flex; gap: var(--s-2); align-items: center;
+  font-size: var(--fs-sm); font-weight: 500; margin-bottom: var(--s-3);
+}
+.cs-label span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cs-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--lilac)); flex: none; }
+.cs-section h2 { font-size: var(--fs-lg); line-height: var(--lh-snug); max-width: 26ch; }
+.cs-intro { margin-top: var(--s-2); color: var(--ink-2); max-width: 56ch; }
+
+/* 01 Problem */
+.problem { --dot: var(--pink); }
+.problem-grid {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-5);
+  align-items: start;
+}
+.pain-points { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+.pain-points li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); color: var(--ink-2); }
+.pain-points li::before { content: "–"; color: var(--ink-3); }
+.quote {
+  border-left: 3px solid var(--pink); padding-left: var(--s-3);
+  font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--ink);
+}
+.quote cite { display: block; margin-top: var(--s-2); font-size: var(--fs-sm); font-style: normal; color: var(--ink-3); }
+@media (max-width: 760px) { .problem-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 02 Process — horizontal step cards */
+.process { --dot: var(--butter); }
+.steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3);
+  margin-top: var(--s-5); counter-reset: step;
+}
+.step { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.step-head { display: flex; align-items: baseline; gap: var(--s-1); font-weight: 600; }
+.step-head span { font-size: var(--fs-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; font-weight: 500; }
+.step p { font-size: var(--fs-base); color: var(--ink-2); }
+.step-arrow { display: none; }
+@media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+
+/* 03 Solution — device mockups */
+.solution { --dot: var(--mint); }
+.devices {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--s-4);
+  align-items: end; margin-top: var(--s-5);
+}
+.device-caption { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--ink-3); }
+.solution .devices { grid-template-rows: auto auto; row-gap: 0; }
+.solution .devices > figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.solution .devices > figure > :first-child { align-self: end; }
+.solution .devices > figure > figcaption { align-self: start; }
+@media (max-width: 760px) { .solution .devices { grid-template-rows: none; row-gap: var(--s-4); } .solution .devices > figure { display: block; grid-row: auto; } }
+
+.desktop { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--white); box-shadow: 0 30px 60px -40px rgba(17,17,17,.35); }
+.desktop-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.desktop-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.desktop .shot { border-radius: 0; aspect-ratio: 16 / 10; }
+.desktop .shot:hover { transform: none; box-shadow: none; }
+.shot.shot-invoice { aspect-ratio: 16 / 9; border-radius: 10px; }
+
+.phone {
+  border: 1px solid var(--line); border-radius: 28px; padding: 10px;
+  background: var(--white); box-shadow: 0 30px 60px -40px rgba(17,17,17,.35);
+  max-width: 260px; justify-self: center; width: 100%;
+}
+.phone .shot { border-radius: 20px; aspect-ratio: 9 / 19; }
+.phone .shot:hover { transform: none; box-shadow: none; }
+
+.solution-rows { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+.feature { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-4); align-items: center; }
+.feature:nth-child(even) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.feature:nth-child(even) .feature-text { order: 2; }
+.feature h3 { font-size: var(--fs-md); line-height: var(--lh-snug); }
+.feature p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-base); max-width: 40ch; }
+@media (max-width: 760px) {
+  .devices { grid-template-columns: minmax(0, 1fr); }
+  .feature, .feature:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+  .feature:nth-child(even) .feature-text { order: 0; }
+}
+
+/* ---------- Next project ---------- */
+
+.cs-next { border-top: 1px solid var(--ink); padding-block: var(--s-6); }
+.cs-next a { display: grid; gap: var(--s-1); }
+.cs-next h2 { font-size: var(--fs-lg); line-height: var(--lh-snug); }   /* same size as the page title */
+.cs-next a:hover h2 { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; }
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(17, 17, 17, 0.86);
+  opacity: 0; transition: opacity 220ms var(--ease);
+}
+.lightbox.is-open { opacity: 1; }
+.lightbox-stage {
+  width: min(1200px, 100%); max-height: 100%;
+  display: grid; place-items: center; color: var(--ink-3);
+}
+.lightbox-stage > * { max-width: 100%; max-height: calc(100vh - 96px); border-radius: 8px; }
+.shot-live { position: relative; cursor: default; background: var(--white); }
+.desktop .shot-live:hover, .phone .shot-live:hover { transform: none; box-shadow: none; }
+.shot-live .screen { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.shot-live .screen img { display: block; width: 100%; height: auto; object-fit: initial; }
+.shot-live .screen-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.desktop .shot-live .screen-body { grid-template-columns: 21% minmax(0, 1fr); }
+.shot-live .screen-body .s-side { height: 100%; object-fit: cover; object-position: top; }
+.s-scroll { overflow-y: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(17,17,17,.3) transparent; }
+.s-scroll:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.s-scroll::-webkit-scrollbar { width: 8px; }
+.s-scroll::-webkit-scrollbar-track { background: transparent; }
+.s-scroll::-webkit-scrollbar-thumb { background: rgba(17,17,17,.28); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.s-scroll::-webkit-scrollbar-thumb:hover { background-color: rgba(17,17,17,.45); }
+.shot-expand { position: absolute; right: 18px; bottom: 10px; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.92); color: var(--ink); cursor: zoom-in; box-shadow: 0 6px 16px -8px rgba(17,17,17,.35); transition: transform 200ms var(--ease); }
+.shot-expand:hover { transform: scale(1.08); }
+.solution .devices .phone { border: 0; padding: 0; background: transparent; box-shadow: none; }
+.solution .devices .phone .shot-live { border: 1px solid var(--line); box-shadow: 0 30px 60px -40px rgba(17,17,17,.35); }
+.lb-live { position: relative; overflow: hidden; background: var(--white); border-radius: 10px; }
+.lb-live.is-desktop { width: min(1200px, 100%, calc((100vh - 96px) * 1.6)); aspect-ratio: 16 / 10; }
+.lb-live.is-phone { height: min(calc(100vh - 96px), 900px); width: auto; aspect-ratio: 9 / 19; border-radius: 24px; }
+.lb-live .screen { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.lb-live .screen img { display: block; width: 100%; height: auto; max-width: none; max-height: none; border-radius: 0; }
+.lb-live .screen-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.lb-live.is-desktop .screen-body { grid-template-columns: 21% minmax(0, 1fr); }
+.lb-live .screen-body .s-side { height: 100%; object-fit: cover; object-position: top; }
+.lightbox-stage.is-long { overflow-y: auto; max-height: calc(100vh - 48px); align-items: start; overscroll-behavior: contain; }
+.lightbox-stage.is-long > img { max-height: none; height: auto; width: auto; max-width: min(100%, 1200px); }
+.lightbox-stage .ph-box { width: min(1000px, 100%); aspect-ratio: 16 / 10; background: var(--fill); display: grid; place-items: center; }
+.lightbox-close {
+  position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  width: 44px; height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 20px; line-height: 1;
+}
+
+/* No dividing lines in the opening block (everything above 01 Problem) */
+.meta { border-top: 0; padding-top: 0; }
+.metrics { border-top: 0; border-bottom: 0; }
+.metric + .metric { border-left: 0; border-top: 0; }
+.cs-section.problem { border-top: 0; }
+/* Role row sits directly under the hero, title follows */
+.cs-hero { margin-bottom: 0; }
+.cs-head .meta { margin: var(--s-3) 0 var(--s-6); }
+
+/* Metrics as cards */
+.metrics { gap: var(--s-2); margin-top: var(--s-4); }
+.metric,
+.metric + .metric {
+  padding: var(--s-3);
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: var(--s-1);
+}
+.metric strong { font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
+@media (max-width: 640px) { .metric + .metric { border-top: 1px solid var(--line); } }
+.metric { transition: background-color 250ms ease, border-color 250ms ease; }
+.metric:hover { background: color-mix(in srgb, var(--dot) 22%, #ffffff); border-color: color-mix(in srgb, var(--dot) 45%, #ffffff); }
+
+/* Product video in a desktop frame: keep its own 2732×1720 ratio, no crop */
+.desktop .shot.shot-video { aspect-ratio: 2732 / 1720; background: var(--white); }
+.desktop .shot.shot-snapshot { aspect-ratio: 1366 / 1141; background: var(--white); }
+.shot video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.lightbox-stage video { width: min(1200px, 100%); height: auto; background: var(--white); }
+
+/* Only Solution visuals can be enlarged; hero and process images stay still */
+div.shot { cursor: default; }
+div.shot:hover { transform: none; box-shadow: none; }
+
+
+  /* Headings: Fraunces with its soft, slightly wonky letterforms, in a soft charcoal; body text stays Figtree */
+  html body h1, html body h2:not(.label), html body main h3 {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.01em;
+    color: #2a2a2a;
+  }
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="TzuYin, home"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 12 H24 L31 24 L38 12"/>
+            <path d="M15 12 V38"/>
+            <path d="M31 24 V38"/>
+          </g>
+          <circle class="logo-dot" cx="43" cy="37.5" r="4.6"/>
+        </svg></a>
+      <nav class="nav glass" aria-label="Primary">
+        <span class="nav-thumb" aria-hidden="true"></span>
+        <a href="../index.html#work" aria-current="page">Work</a>
+        <a href="../about.html">About</a>
+        <a href="../assets/TzuYin-Chen-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Title + outcome -->
+    <section class="cs-head">
+      <div class="wrap">
+        <a class="back" href="../index.html#work">← All Work</a>
+        <div class="cs-hero"><div class="shot ratio-hero"><img src="../assets/img/invoice-hero.jpg?v=8" alt="The redesigned Invoices and payment page on a laptop, with account balance and latest invoice cards above the invoice history, and the invoice download preview on a phone, on a soft grey background"></div></div>
+        <!-- Role / timeline -->
+        <dl class="meta">
+          <div><dt class="label">Role</dt><dd>Project Lead</dd></div>
+          <div><dt class="label">Team</dt><dd>Finance, Dev, Data Analyst, PM</dd></div>
+          <div><dt class="label">Timeline</dt><dd>Jul 2026 – Oct 2026</dd></div>
+          <div><dt class="label">Platform</dt><dd>Responsive web</dd></div>
+        </dl>
+        <h1 class="">Redesigning the invoice and its digital experience</h1>
+        <p class="lead">Making bills transparent and the digital billing journey easy to follow, to cut billing confusion for 51,713 small business customers.</p>
+
+
+        <!-- Metrics -->
+        <style>
+          .metric-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-4); }
+          .metric-group .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-1); }
+          @media (max-width: 860px) { .metric-groups { grid-template-columns: minmax(0, 1fr); } }
+          @media (max-width: 480px) { .metric-group .metrics { grid-template-columns: minmax(0, 1fr); } }
+        </style>
+        <div class="metric-groups" aria-label="Results">
+          <div class="metric-group">
+            <p class="label">Invoice</p>
+            <div class="metrics">
+              <div class="metric"><strong>−10%</strong><span>Invoice-related calls, such as "explain my bill" and "how much do I owe?"</span></div>
+              <div class="metric"><strong>−7%</strong><span>Billing disputes and complaints</span></div>
+            </div>
+          </div>
+          <div class="metric-group">
+            <p class="label">Digital experience</p>
+            <div class="metrics">
+              <div class="metric"><strong>+35%</strong><span>Customers on paperless billing</span></div>
+              <div class="metric"><strong>+30%</strong><span>Meter readings submitted online and on time, so fewer estimated bills</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      /* Full-length title, subtitle and solution heading */
+      .cs-head h1, .cs-head .lead, .solution h2.full { max-width: none; }
+      .solution h2.full { max-width: 760px; text-wrap: balance; }
+      /* Metric dots line up with the first line of the description */
+      .metric span { align-items: flex-start; }
+      .metric span::before { margin-top: 0.55em; }
+      /* Feature text sits on the bottom edge of its screen */
+      .solution .feature { align-items: end; }
+    </style>
+
+    <!-- 01 Problem -->
+    <section class="cs-section problem">
+      <div class="wrap">
+        <p class="cs-label"><span>01</span>Problem</p>
+        <div class="problem-grid">
+          <div>
+            <h2>Customers struggled to understand their bills, online and on paper, so they delayed payment.</h2>
+            <ul class="pain-points">
+              <li>Customers weren't engaging with the online account.</li>
+              <li>Many opted out of paperless invoices.</li>
+              <li>The root cause: both the invoice and its online view were hard to understand.</li>
+            </ul>
+            <p class="label" style="margin-top: var(--s-4)">Evidence, July 2026</p>
+            <ul class="pain-points" style="margin-top: var(--s-2)">
+              <li>60% of open complaints related to bills or meter reads.</li>
+              <li>17% of frontline calls (2,232 in a month) came from customers trying to understand their bill.</li>
+            </ul>
+          </div>
+          <blockquote class="quote">
+            <p>"There's been no explanation for all this credit and rebill stuff that's going on and is very confusing."</p>
+            <cite>SME customer feedback survey</cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Process -->
+    <section class="cs-section process">
+      <div class="wrap">
+        <p class="cs-label"><span>02</span>Process</p>
+        <style>
+          .process-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-5); align-items: center; }
+          .process-row .cs-intro { margin-top: var(--s-2); }
+          @media (max-width: 1024px) {
+            .process-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+            .process-row > .shot { order: -1; }
+            .process-row h2, .process-row .cs-intro { max-width: none; }
+          }
+        </style>
+        <div class="process-row">
+          <div>
+            <h2>From receiving a bill to resolving it independently.</h2>
+            <p class="cs-intro">We mapped the full journey, from the "your invoice is ready" reminder to reading the invoice itself. User interviews and frontline call data narrowed our focus to three touchpoints:</p>
+            <ul class="pain-points">
+              <li>How we tell customers their invoice is ready</li>
+              <li>The invoice page in the online account, with a clearer information hierarchy</li>
+              <li>The invoice itself, reworked from an industry view to a customer view</li>
+            </ul>
+          </div>
+          <button class="shot" type="button" aria-label="Enlarge billing journey map" style="aspect-ratio: 3360 / 2428; border: 1px solid var(--line); background: #fff"><img src="../assets/img/billing-journey.jpg" alt="Billing journey map across six stages, from invoice alert to seeking support, showing customer actions, channels, an emotion curve that drops after sign-in, pain points and opportunities" loading="lazy" style="object-fit: contain"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Solution -->
+    <section class="cs-section solution">
+      <div class="wrap">
+        <p class="cs-label"><span>03</span>Solution</p>
+        <h2 class="full">Helping customers understand their invoice layer by layer, down to the granular detail.</h2>
+
+        <div class="devices">
+          <figure style="margin:0">
+            <div class="desktop">
+              <div class="desktop-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="shot shot-live">
+              <div class="screen">
+                <img class="s-top" src="../assets/img/ih2-d-top.jpg" alt="">
+                <div class="screen-body">
+                  <img class="s-side" src="../assets/img/ih2-d-side.jpg" alt="">
+                  <div class="s-scroll" tabindex="0" role="region" aria-label="Invoice history on desktop, scrollable"><img src="../assets/img/ih2-d-main.jpg" alt="Invoices and payment page on desktop: account balance and latest invoice cards above an invoice history table grouped by site, with invoice number, dates, amount, payment status and download for each invoice" loading="lazy"></div>
+                </div>
+              </div>
+              <button class="shot-expand" type="button" data-full="../assets/img/invoice-history-desktop.jpg" aria-label="Enlarge desktop screen"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            </div>
+            <figcaption class="device-caption">Customers filter by account, then download invoices in bulk or one at a time, as they need.</figcaption>
+          </figure>
+          <figure style="margin:0">
+            <div class="phone">
+              <div class="shot shot-live">
+              <div class="screen">
+                <img class="s-top" src="../assets/img/ih3-m-top.jpg" alt="">
+                <div class="screen-body">
+                  <div class="s-scroll" tabindex="0" role="region" aria-label="Invoice history on mobile, scrollable"><img src="../assets/img/ih3-m-main.jpg" alt="Invoices and payment page on mobile: balance and latest invoice cards stacked, followed by invoice history grouped by site as a list of invoices with amount, status and dates" loading="lazy"></div>
+                </div>
+              </div>
+              <button class="shot-expand" type="button" data-full="../assets/img/invoice-history-mobile.jpg" aria-label="Enlarge mobile screen"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            </div>
+            <figcaption class="device-caption">Invoices are hard to check on a small screen, so each one becomes a card with the key details first.</figcaption>
+          </figure>
+        </div>
+
+        <div class="solution-rows">
+          <div class="feature">
+            <div class="feature-text">
+              <h3>Invoice snapshot</h3>
+              <p>Selecting an invoice number opens a snapshot of the figures customers look for first. From there, the page leads into the energy consumption report and meter readings, so customers can check their bill one layer at a time.</p>
+            </div>
+            <div class="desktop">
+              <div class="desktop-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+              <button class="shot shot-snapshot" type="button" aria-label="Enlarge screen: invoice snapshot panel"><img src="../assets/img/invoice-snapshot-4.jpg" alt="Invoice snapshot panel open over the invoice history page: total amount for the invoice, then a breakdown of energy charge, standing charge, direct debit discount and climate change levy, the invoice charge with previous balance, the total balance, a download button and help links" loading="lazy"></button>
+            </div>
+          </div>
+          <div class="feature">
+            <div class="feature-text">
+              <h3>A customer-friendly invoice</h3>
+              <p>We treated the journey as a whole, so the invoice itself changed too, not only the digital platform. For small businesses that need granular detail, we reorganised the invoice from a finance- and industry-led layout into one that reads from the customer's point of view.</p>
+            </div>
+            <button class="shot shot-invoice" type="button" aria-label="Enlarge: the redesigned invoice, three pages"><img src="../assets/img/invoice-feature.jpg?v=3" alt="The redesigned three-page electricity invoice, shown as a credit note. Front: page 1 with the invoice summary, the credit, the unpaid balance from the last invoice, payment due, how to pay and a note explaining the re-bill. Behind left: page 3 with help and support. Behind right: page 2 with the reversed and corrected charges in detail." loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next project -->
+    <section class="wrap">
+      <div class="cs-next">
+        <a href="case-03.html">
+          <span class="label">Next Case Study</span>
+          <h2>AI Assistant →</h2>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap">
+      <div class="footer-bottom">
+        <span>© 2026 TzuYin</span>
+        <nav aria-label="Footer">
+          <a href="https://www.linkedin.com/in/tzuyin-chen-4210b319b/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="../assets/TzuYin-Chen-CV.pdf" target="_blank" rel="noopener">Resume</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+/* Glass toggle nav
+   - White thumb marks the active item and slides to whichever item is hovered
+   - On Home, the active item follows scroll: Work once the work section is reached,
+     Contact at the footer, nothing at the very top */
+(() => {
+  const nav = document.querySelector('.nav');
+  const thumb = nav && nav.querySelector('.nav-thumb');
+  if (!thumb) return;
+  nav.classList.add('has-thumb');
+
+  const links = [...nav.querySelectorAll('a')];
+  let current = nav.querySelector('a[aria-current]');
+  let hovering = false;
+
+  const moveTo = (a, animate = true) => {
+    links.forEach((l) => l.classList.toggle('is-target', l === a));
+    if (!a) { thumb.classList.remove('is-on'); return; }
+    if (!animate || !thumb.classList.contains('is-on')) thumb.classList.add('no-anim');
+    thumb.style.width = a.offsetWidth + 'px';
+    thumb.style.transform = `translateX(${a.offsetLeft}px)`;
+    thumb.offsetWidth;                 // apply position before re-enabling the slide
+    thumb.classList.remove('no-anim');
+    thumb.classList.add('is-on');
+  };
+
+  const rest = () => { hovering = false; moveTo(current); };
+
+  links.forEach((a) => {
+    a.addEventListener('pointerenter', () => { hovering = true; moveTo(a); });
+    a.addEventListener('focus', () => moveTo(a));
+  });
+  nav.addEventListener('pointerleave', rest);
+  nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) rest(); });
+
+  const place = () => moveTo(current, false);
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  window.addEventListener('resize', place);
+
+  /* ---------- Scroll-linked active state (Home only) ---------- */
+  const work = document.getElementById('work');
+  const contact = document.getElementById('contact');
+  if (!document.getElementById('hero') || !work) return;
+
+  const byHash = (h) => links.find((l) => (l.getAttribute('href') || '').endsWith(h));
+  const workLink = byHash('#work');
+  const contactLink = byHash('#contact');
+
+  const setActive = (a) => {
+    if (a === current) return;
+    if (current) current.removeAttribute('aria-current');
+    current = a;
+    if (a) a.setAttribute('aria-current', 'location');
+    if (!hovering) moveTo(current);
+  };
+
+  let ticking = false;
+  const spy = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    const atBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (contact && (atBottom || contact.getBoundingClientRect().top < vh * 0.55)) setActive(contactLink);
+    else if (work.getBoundingClientRect().top < vh * 0.45) setActive(workLink);
+    else setActive(null);
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+  }, { passive: true });
+  spy();
+})();
+
+
+</script>
+  <script>
+/* Case study: click a Solution visual to enlarge it */
+(() => {
+  const shots = document.querySelectorAll('button.shot');
+  if (!shots.length) return;
+
+  /* Videos autoplay muted on loop; with reduced motion they stay on the poster frame */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) document.querySelectorAll('.shot video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+
+  let box = null, lastFocus = null;
+
+  const close = () => {
+    if (!box) return;
+    box.classList.remove('is-open');
+    const b = box; box = null;
+    setTimeout(() => b.remove(), 220);
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  };
+
+  const open = (shot) => {
+    lastFocus = shot;
+    box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', shot.getAttribute('aria-label') || 'Enlarged image');
+
+    const stage = document.createElement('div');
+    stage.className = 'lightbox-stage';
+    let img = shot.querySelector('img');
+    const live = shot.classList.contains('shot-expand') ? shot.closest('.shot-live') : null;
+    if (live) {
+      img = null;
+      const frame = document.createElement('div');
+      frame.className = 'lb-live ' + (shot.closest('.desktop') ? 'is-desktop' : 'is-phone');
+      frame.appendChild(live.querySelector('.screen').cloneNode(true));
+      frame.querySelectorAll('img').forEach((i) => i.removeAttribute('loading'));
+      stage.appendChild(frame);
+    }
+    const vid = shot.querySelector('video');
+    if (vid) {
+      const big = vid.cloneNode();
+      big.controls = true; big.muted = true; big.loop = true; big.playsInline = true;
+      big.autoplay = !reduceMotion;
+      stage.appendChild(big);
+      if (!reduceMotion) big.play().catch(() => {});
+    } else if (live) {
+      /* live screen already added */
+    } else if (img) {
+      const big = img.cloneNode();
+      big.removeAttribute('loading');
+      stage.appendChild(big);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'ph-box';
+      ph.textContent = shot.textContent.trim();
+      stage.appendChild(ph);
+    }
+
+    const btn = document.createElement('button');
+    btn.className = 'lightbox-close';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Close');
+    btn.textContent = '×';
+    btn.addEventListener('click', close);
+
+    box.append(stage, btn);
+    box.addEventListener('click', (e) => { if (e.target === box || e.target === stage) close(); });
+    document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => box && box.classList.add('is-open'));
+    btn.focus();
+  };
+
+  shots.forEach((s) => s.addEventListener('click', () => open(s)));
+  document.querySelectorAll('.shot-expand').forEach((b) => b.addEventListener('click', () => open(b)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
+
+</script>
+  <style>
+    /* Logo gets a white circle once the page scrolls */
+    .site-header.is-scrolled .brand {
+      background: #ffffff;
+      border-color: rgba(17, 17, 17, 0.06);
+      box-shadow: 0 8px 24px -12px rgba(17, 17, 17, 0.22);
+    }
+  </style>
+  <script>
+    (() => {
+      const header = document.querySelector('.site-header');
+      if (!header) return;
+      const update = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    })();
+  </script>
+<style>
+  /* Page transition: content fades out, then the new content fades in, on every navigation click */
+  @keyframes page-fade { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    main, .site-footer { animation: page-fade .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+    html.is-leaving main, html.is-leaving .site-footer { opacity: 0; transition: opacity .2s ease; animation: none; }
+  }
+</style>
+<script>
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    const replay = () => {
+      document.querySelectorAll('main, .site-footer').forEach((el) => {
+        el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      });
+    };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (/\.(pdf|jpg|png|mp4)$/i.test(url.pathname)) return;
+      if (url.pathname === location.pathname) {
+        /* Same page (Work, About): fade out, jump to the section, fade back in */
+        /* No section (the logo): go back to the top of the page */
+        const id = decodeURIComponent(url.hash.slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (id && !target) return;
+        e.preventDefault();
+        root.classList.add('is-leaving');
+        setTimeout(() => {
+          if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'instant' });
+          history.pushState(null, '', url.pathname + url.hash);
+          root.classList.remove('is-leaving');
+          replay();
+        }, 200);
+        return;
+      }
+      e.preventDefault();
+      root.classList.add('is-leaving');
+      setTimeout(() => { location.href = url.href; }, 200);
+    });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('is-leaving'); });
+  })();
+</script>
+
+
+<style>
+  /* ===== Mature preview: black and white with one neutral tone; quieter type, background and motion ===== */
+  :root { --pink: #dedbd5; --butter: #dedbd5; --mint: #dedbd5; --lilac: #dedbd5; --sky: #dedbd5; --peach: #dedbd5; --coral: #dedbd5; }
+  ::selection { background: #2a2a2a; color: #ffffff; }
+  .logo-dot { fill: currentColor; }
+  html {
+    background-image:
+      linear-gradient(rgba(17, 17, 17, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 17, 0.03) 1px, transparent 1px) !important;
+    background-size: 48px 48px !important;
+  }
+</style>
+
+<style>
+  /* ===== Preview accent: one colour, dusty purple #7d5e82, for highlights and small details only ===== */
+  :root { --accent: #7d5e82; --pink: #7d5e82; --butter: #7d5e82; --mint: #7d5e82; --lilac: #7d5e82; --sky: #7d5e82; --peach: #7d5e82; --coral: #7d5e82; }
+  ::selection { background: var(--accent); color: #ffffff; }
+  .logo-dot { fill: var(--accent) !important; }
+  .nav a:hover, .nav a.is-target { color: var(--accent); }
+  .link-arrow { border-bottom-color: var(--accent); }
+  .link-arrow:hover { color: var(--accent); }
+  .footer-cta .email { border-bottom-color: var(--accent); background-image: linear-gradient(var(--tint, rgba(125, 94, 130, 0.18)), var(--tint, rgba(125, 94, 130, 0.18))); }
+  .footer-cta .email:hover { color: var(--accent); }
+  .footer-bottom a:hover { color: var(--accent); }
+  .work-card:hover h3, .cs-next a:hover h2 { text-decoration-color: var(--accent); color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline-color: var(--accent); }
+  .hero-strip a:hover { color: var(--accent); }
+</style>
+
+</body>
+
+</html>

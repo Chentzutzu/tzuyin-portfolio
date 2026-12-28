@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stacko — TzuYin</title>
+  <meta name="description" content="Side project: a savings app built around small daily choices, helping people build a long-term saver mindset.">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400,0,0&family=Figtree:wght@400;500;600&display=swap">
+  <style>
+/* ==========================================================
+   TzuYin — Design tokens
+   Single source of truth. Change a value here and every page
+   updates. Monochrome by intent: greys carry hierarchy only.
+   ========================================================== */
+
+:root {
+  /* Colour */
+  --white: #ffffff;
+  --ink: #111111;          /* primary text, rules that matter */
+  --ink-2: #4a4a4a;        /* secondary text */
+  --ink-3: #8a8a8a;        /* labels, meta, captions */
+  --line: #e6e6e6;         /* hairlines, borders */
+  --fill: #f4f4f4;         /* image placeholders, subtle surfaces */
+
+  /* Decorative pastels — accents only, never for text */
+  --pink: #f6b5c6;
+  --butter: #f8dc86;
+  --mint: #a6dfc4;
+  --lilac: #c8b8f2;
+
+  /* Type */
+  --font: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --fs-xs: 0.75rem;     /* 12 — labels */
+  --fs-sm: 0.875rem;    /* 14 — meta, captions */
+  --fs-base: 1rem;      /* 16 — body */
+  --fs-md: 1.25rem;     /* 20 — lead text */
+  --fs-lg: 1.75rem;     /* 28 — section titles */
+  --fs-xl: clamp(2rem, 4.5vw, 3rem);       /* page titles */
+  --fs-hero: clamp(2.5rem, 7vw, 5.25rem);  /* home hero */
+
+  --lh-tight: 1.05;
+  --lh-snug: 1.3;
+  --lh-body: 1.6;
+
+  --tracking-tight: -0.035em;
+  --tracking-label: 0;
+
+  /* Space (8pt scale) */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 4rem;
+  --s-7: 6rem;
+  --s-8: 8rem;
+
+  /* Layout */
+  --max: 1200px;
+  --measure: 65ch;
+  --gutter-x: clamp(16px, 4vw, 48px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 180ms;
+}
+
+</style>
+  <style>
+/* ==========================================================
+   Base — reset, typography, layout, shared components
+   ========================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; color-scheme: light; }
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: var(--tracking-tight); text-wrap: balance; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+::selection { background: var(--butter); color: var(--ink); }
+
+/* Pastel highlighter mark, used sparingly */
+.mark {
+  background: linear-gradient(transparent 58%, var(--mark, var(--butter)) 58%, var(--mark, var(--butter)) 92%, transparent 92%);
+  padding-inline: 0.06em;
+}
+
+/* ---------- Layout ---------- */
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-left: max(var(--gutter-x), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter-x), env(safe-area-inset-right, 0px));
+}
+
+.section { padding-block: var(--s-7); border-top: 1px solid var(--line); }
+.section:first-of-type { border-top: 0; }
+
+/* Two-column: label rail + content */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--s-4);
+}
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+}
+
+/* ---------- Type helpers ---------- */
+
+.label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  color: var(--ink-3);
+}
+
+.lead { font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--ink-2); max-width: 40ch; }
+.prose { max-width: var(--measure); color: var(--ink-2); }
+.prose p + p { margin-top: var(--s-2); }
+.muted { color: var(--ink-3); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Placeholder copy: greyed so unfinished text is easy to spot. Remove the class when real copy goes in. */
+.ph { color: var(--ink-3); }
+
+/* ---------- Header: floating glass toggle ---------- */
+
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  padding-block: 12px;
+  pointer-events: none;            /* only the chips catch clicks */
+}
+.site-header .wrap {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-2);
+}
+.glass {
+  background: rgba(246, 246, 246, 0.78);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(17, 17, 17, 0.07);
+  box-shadow: 0 8px 24px -12px rgba(17, 17, 17, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+}
+.brand {
+  justify-self: start;
+  pointer-events: auto;
+  display: grid; place-items: center;
+  width: 58px; height: 58px;
+  margin-block: -6px;
+  margin-left: -8px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(244, 244, 244, 0);
+  border: 1px solid transparent;
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
+  transition: transform var(--dur) var(--ease), background 300ms var(--ease), border-color 300ms var(--ease),
+              box-shadow 300ms var(--ease), backdrop-filter 300ms var(--ease), -webkit-backdrop-filter 300ms var(--ease);
+}
+.brand:hover { transform: scale(1.06); }
+.logo { width: 38px; height: 38px; overflow: visible; transform: translate(-2px, -2px); }
+/* Logo: Option B — black flow line with a lilac dot */
+.logo-dot { fill: var(--lilac); }
+
+.nav {
+  position: relative;
+  pointer-events: auto;
+  display: flex; gap: 2px;
+  padding: 4px;
+  font-size: var(--fs-sm);
+}
+.nav a {
+  position: relative; z-index: 1;
+  padding: 7px 16px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-weight: 500;
+  transition: color var(--dur) var(--ease);
+}
+.nav a:hover, .nav a.is-target { color: var(--ink); }
+.nav a[aria-current] { color: var(--ink); }
+/* Without JS the current item gets the white thumb directly */
+.nav:not(.has-thumb) a[aria-current] {
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.1), 0 4px 12px rgba(17, 17, 17, 0.08);
+}
+.nav-thumb {
+  position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.1), 0 4px 12px rgba(17, 17, 17, 0.08);
+  opacity: 0;
+  transition: transform 320ms var(--ease), width 320ms var(--ease), opacity 200ms var(--ease);
+}
+.nav-thumb.is-on { opacity: 1; }
+.nav-thumb.no-anim { transition: none; }
+
+@media (max-width: 560px) {
+  .nav a { padding: 7px 10px; }
+}
+
+/* ---------- Buttons & links ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 44px;
+  padding-inline: var(--s-3);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--white);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.btn:hover { background: var(--white); color: var(--ink); }
+.btn--ghost { background: var(--white); color: var(--ink); }
+.btn--ghost:hover { background: var(--ink); color: var(--white); }
+
+.link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+}
+.link-arrow .arr { transition: transform var(--dur) var(--ease); }
+.link-arrow:hover .arr { transform: translateX(4px); }
+
+/* ---------- Image placeholder ---------- */
+
+.media {
+  background: var(--fill);
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer { border-top: 1px solid var(--line); padding-block: var(--s-6) var(--s-4); }
+.footer-cta { display: grid; gap: var(--s-3); padding-bottom: var(--s-6); }
+.footer-cta h2 { font-size: var(--fs-xl); line-height: var(--lh-tight); max-width: 18ch; }
+.footer-cta .email {
+  font-size: var(--fs-md); font-weight: 500; border-bottom: 1px solid var(--ink); justify-self: start; overflow-wrap: anywhere;
+  background: linear-gradient(var(--mint), var(--mint)) no-repeat left bottom / 0% 45%;
+  transition: background-size 320ms var(--ease);
+}
+.footer-cta .email:hover { background-size: 100% 45%; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2);
+  padding-top: var(--s-3); border-top: 1px solid var(--line);
+  font-size: var(--fs-sm); color: var(--ink-3);
+}
+.footer-bottom nav { display: flex; gap: var(--s-3); }
+.footer-bottom a:hover { color: var(--ink); }
+.site-footer { padding-block: var(--s-4); }
+.site-footer .footer-bottom { border-top: 0; padding-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+</style>
+  <style>
+/* ==========================================================
+   Case study template — built to be scanned
+   Title → Metrics → Role/Timeline → Hero visual →
+   01 Problem → 02 Process → 03 Solution → Next project
+   Light text, large visuals.
+   ========================================================== */
+
+/* ---------- Header ---------- */
+
+.cs-head { padding-block: var(--s-5) var(--s-5); }
+.cs-head .back { font-size: var(--fs-sm); color: var(--ink-3); display: inline-block; margin-bottom: var(--s-3); }
+.cs-head .back:hover { color: var(--ink); }
+.cs-head h1 { font-size: var(--fs-lg); line-height: var(--lh-snug); max-width: 18ch; }
+.cs-head .lead { margin-top: var(--s-2); max-width: 46ch; }
+
+/* ---------- Metrics strip ---------- */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: var(--s-4);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.metric { padding: var(--s-3) var(--s-3) var(--s-3) 0; display: grid; gap: 6px; align-content: start; }
+.metric + .metric { padding-left: var(--s-3); border-left: 1px solid var(--line); }
+.metric strong {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.metric span { font-size: var(--fs-sm); color: var(--ink-2); display: inline-flex; align-items: center; gap: 8px; }
+.metric span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); flex: none; }
+.metric:nth-child(1) { --dot: var(--pink); }
+.metric:nth-child(2) { --dot: var(--mint); }
+.metric:nth-child(3) { --dot: var(--lilac); }
+@media (max-width: 640px) {
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+  .metric { padding: var(--s-3) 0; }
+  .metric + .metric { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* ---------- Role / timeline ---------- */
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+  margin: var(--s-4) 0 0;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.meta dt { margin-bottom: 4px; }
+.meta dd { margin: 0; font-size: var(--fs-sm); color: var(--ink); }
+@media (max-width: 760px) { .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Visual frames ---------- */
+
+.cs-hero { margin-bottom: var(--s-5); }
+
+.shot {
+  display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+  background: var(--fill); color: var(--ink-3); font: inherit; font-size: var(--fs-sm);
+  border-radius: 6px; overflow: hidden;
+  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
+}
+.shot:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(17, 17, 17, 0.35); }
+.shot .ph-box { display: grid; place-items: center; width: 100%; height: 100%; }
+.shot img { width: 100%; height: 100%; object-fit: cover; }
+.ratio-hero { aspect-ratio: 16 / 9; }
+.ratio-card { aspect-ratio: 4 / 3; }
+
+/* ---------- Sections ---------- */
+
+.cs-section { padding-block: var(--s-7); border-top: 1px solid var(--line); }
+.cs-label {
+  display: flex; gap: var(--s-2); align-items: center;
+  font-size: var(--fs-sm); font-weight: 500; margin-bottom: var(--s-3);
+}
+.cs-label span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.cs-label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--lilac)); flex: none; }
+.cs-section h2 { font-size: var(--fs-lg); line-height: var(--lh-snug); max-width: 26ch; }
+.cs-intro { margin-top: var(--s-2); color: var(--ink-2); max-width: 56ch; }
+
+/* 01 Problem */
+.problem { --dot: var(--pink); }
+.problem-grid {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-5);
+  align-items: start;
+}
+.pain-points { display: grid; gap: var(--s-2); margin-top: var(--s-4); }
+.pain-points li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); color: var(--ink-2); }
+.pain-points li::before { content: "–"; color: var(--ink-3); }
+.quote {
+  border-left: 3px solid var(--pink); padding-left: var(--s-3);
+  font-size: var(--fs-md); line-height: var(--lh-snug); color: var(--ink);
+}
+.quote cite { display: block; margin-top: var(--s-2); font-size: var(--fs-sm); font-style: normal; color: var(--ink-3); }
+@media (max-width: 760px) { .problem-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* 02 Process — horizontal step cards */
+.process { --dot: var(--butter); }
+.steps {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3);
+  margin-top: var(--s-5); counter-reset: step;
+}
+.step { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.step-head { display: flex; align-items: baseline; gap: var(--s-1); font-weight: 600; }
+.step-head span { font-size: var(--fs-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; font-weight: 500; }
+.step p { font-size: var(--fs-base); color: var(--ink-2); }
+.step-arrow { display: none; }
+@media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+
+/* 03 Solution — device mockups */
+.solution { --dot: var(--mint); }
+.devices {
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--s-4);
+  align-items: end; margin-top: var(--s-5);
+}
+.device-caption { margin-top: var(--s-2); font-size: var(--fs-sm); color: var(--ink-3); }
+
+.desktop { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--white); box-shadow: 0 30px 60px -40px rgba(17,17,17,.35); }
+.desktop-bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.desktop-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.desktop .shot { border-radius: 0; aspect-ratio: 16 / 10; }
+.desktop .shot:hover { transform: none; box-shadow: none; }
+
+.phone {
+  border: 1px solid var(--line); border-radius: 28px; padding: 10px;
+  background: var(--white); box-shadow: 0 30px 60px -40px rgba(17,17,17,.35);
+  max-width: 260px; justify-self: center; width: 100%;
+}
+.phone .shot { border-radius: 20px; aspect-ratio: 9 / 19; }
+.phone .shot:hover { transform: none; box-shadow: none; }
+
+.solution-rows { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+.feature { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-4); align-items: center; }
+.feature:nth-child(even) { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.feature:nth-child(even) .feature-text { order: 2; }
+.feature h3 { font-size: var(--fs-md); line-height: var(--lh-snug); }
+.feature p { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-base); max-width: 40ch; }
+@media (max-width: 760px) {
+  .devices { grid-template-columns: minmax(0, 1fr); }
+  .feature, .feature:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+  .feature:nth-child(even) .feature-text { order: 0; }
+}
+
+/* ---------- Next project ---------- */
+
+.cs-next { border-top: 1px solid var(--ink); padding-block: var(--s-6); }
+.cs-next a { display: grid; gap: var(--s-1); }
+.cs-next h2 { font-size: var(--fs-lg); line-height: var(--lh-snug); }   /* same size as the page title */
+.cs-next a:hover h2 { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 2px; }
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(17, 17, 17, 0.86);
+  opacity: 0; transition: opacity 220ms var(--ease);
+}
+.lightbox.is-open { opacity: 1; }
+.lightbox-stage {
+  width: min(1200px, 100%); max-height: 100%;
+  display: grid; place-items: center; color: var(--ink-3);
+}
+.lightbox-stage > * { max-width: 100%; max-height: calc(100vh - 96px); border-radius: 8px; }
+.lightbox-stage .ph-box { width: min(1000px, 100%); aspect-ratio: 16 / 10; background: var(--fill); display: grid; place-items: center; }
+.lightbox-close {
+  position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  width: 44px; height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.92); color: var(--ink); font-size: 20px; line-height: 1;
+}
+
+/* No dividing lines in the opening block (everything above 01 Problem) */
+.meta { border-top: 0; padding-top: 0; }
+.metrics { border-top: 0; border-bottom: 0; }
+.metric + .metric { border-left: 0; border-top: 0; }
+.cs-section.problem { border-top: 0; }
+/* Role row sits directly under the hero, title follows */
+.cs-hero { margin-bottom: 0; }
+.cs-head .meta { margin: var(--s-3) 0 var(--s-6); }
+
+/* Metrics as cards */
+.metrics { gap: var(--s-2); margin-top: var(--s-4); }
+.metric,
+.metric + .metric {
+  padding: var(--s-3);
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: var(--s-1);
+}
+.metric strong { font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; }
+@media (max-width: 640px) { .metric + .metric { border-top: 1px solid var(--line); } }
+.metric { transition: background-color 250ms ease, border-color 250ms ease; }
+.metric:hover { background: color-mix(in srgb, var(--dot) 22%, #ffffff); border-color: color-mix(in srgb, var(--dot) 45%, #ffffff); }
+
+/* Only Solution visuals can be enlarged; hero and process images stay still */
+div.shot { cursor: default; }
+div.shot:hover { transform: none; box-shadow: none; }
+
+
+  /* Headings: Fraunces with its soft, slightly wonky letterforms, in a soft charcoal; body text stays Figtree */
+  html body h1, html body h2:not(.label), html body main h3 {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    letter-spacing: -0.01em;
+    color: #2a2a2a;
+  }
+</style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html" aria-label="TzuYin, home"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 12 H24 L31 24 L38 12"/>
+            <path d="M15 12 V38"/>
+            <path d="M31 24 V38"/>
+          </g>
+          <circle class="logo-dot" cx="43" cy="37.5" r="4.6"/>
+        </svg></a>
+      <nav class="nav glass" aria-label="Primary">
+        <span class="nav-thumb" aria-hidden="true"></span>
+        <a href="../index.html#work" aria-current="page">Work</a>
+        <a href="../about.html">About</a>
+        <a href="../assets/TzuYin-Chen-CV.pdf" target="_blank" rel="noopener">Resume</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Title + outcome -->
+    <section class="cs-head">
+      <div class="wrap">
+        <a class="back" href="../index.html#work">← All Work</a>
+        <div class="cs-hero"><div class="shot ratio-hero"><video src="../assets/video/stacko-hero.mp4?v=frame" poster="../assets/img/stacko-hero-poster.jpg?v=frame" autoplay muted loop playsinline preload="metadata" aria-label="Stacko logo with the motto Small steps matter, next to the Home screen. A mission is ticked, confetti bursts and the total balance counts up from 2,400 to 2,480 points." style="display:block;width:100%;height:100%;object-fit:cover"></video></div></div>
+        <!-- Role / timeline -->
+        <dl class="meta">
+          <div><dt class="label">Role</dt><dd>Product Designer</dd></div>
+          <div><dt class="label">Team</dt><dd>Backend Developer</dd></div>
+          <div><dt class="label">Timeline</dt><dd>Aug 2026 – Oct 2026</dd></div>
+          <div><dt class="label">Platform</dt><dd>Android app</dd></div>
+        </dl>
+        <h1>Stacko</h1>
+        <p class="lead" style="max-width: none">A savings app built around small daily choices, helping people reach their goals by building a long-term saver mindset.</p>
+
+
+        <!-- Metrics -->
+        <style>
+          .metric strong { font-size: clamp(1rem, 1.55vw, 1.25rem); letter-spacing: -0.02em; line-height: 1.25; }
+          @media (max-width: 640px) { .metric strong { font-size: 1.25rem; } }
+          .metric span { align-items: flex-start; }
+          .metric span::before { margin-top: 0.55em; }
+        </style>
+        <div class="metrics" aria-label="How Stacko works">
+          <div class="metric"><strong>Delayed gratification</strong><span>Recognise daily small changes to impulse spending</span></div>
+          <div class="metric"><strong>Visualise your goal</strong><span>Stay motivated by progress you can see</span></div>
+          <div class="metric"><strong>Celebrate small wins</strong><span>Small steps matter as long as you keep going</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 Problem -->
+    <section class="cs-section problem">
+      <div class="wrap">
+        <p class="cs-label"><span>01</span>Opportunity</p>
+        <div class="problem-grid">
+          <div>
+            <h2>Two in five Brits (39%) have £1,000 or less in savings.</h2>
+            <ul class="pain-points">
+              <li>Years of high inflation and squeezed incomes have made saving for long-term goals feel out of reach.</li>
+              <li>Existing apps focus on setting a goal or opening a rainy-day account, but leave people to find the motivation to pay in.</li>
+              <li>Our bet: small daily changes in behaviour, recognised and rewarded, gradually build long-term awareness.</li>
+            </ul>
+            <p class="device-caption">Source: <a href="https://www.finder.com/uk/savings-accounts/saving-statistics" target="_blank" rel="noopener" style="text-decoration: underline">Finder, UK savings statistics 2026</a></p>
+          </div>
+          <blockquote class="quote">
+            <p>"Younger savers are moving away from the rainy-day fund. They save towards specific goals, or ‘soft save’ for the life they want now."</p>
+            <cite>Insight from <a href="https://professionalparaplanner.co.uk/?p=24868" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">LHV Bank savings research, 2026</a> and <a href="https://ffnews.com/newsarticle/fintech/national-savings-week-soft-saving-trend-growing-in-the-uk-new-loqbox-data-reveals" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Loqbox soft saving study</a></cite>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 Process -->
+    <section class="cs-section process">
+      <div class="wrap">
+        <p class="cs-label"><span>02</span>Process</p>
+        <style>
+          .process-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-5); align-items: end; }
+          .process-row .cs-intro { margin-top: var(--s-2); }
+          @media (max-width: 1024px) {
+            .process-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+            .process-row > .shot { order: -1; }
+            .process-row h2, .process-row .cs-intro { max-width: none; }
+          }
+        </style>
+        <div class="process-row">
+          <div>
+            <h2>Build a saver mindset by noticing everyday spending.</h2>
+            <p class="cs-intro">We started by observing how we, and the people around us, actually save. Most people save towards a goal: something they plan to spend on. We wanted Stacko to go further and help people build a long-term safety net too.</p>
+            <p class="cs-intro">The insight: lasting habits start small. Saving should take little effort, with progress people can see early. So we designed around three ideas:</p>
+            <ul class="pain-points">
+              <li><span><b>Clear goals:</b> give every pound a purpose and a target date.</span></li>
+              <li><span><b>Delayed gratification:</b> skip a spend now for the bigger picture later.</span></li>
+              <li><span><b>Small wins:</b> daily missions that are easy to complete and pay out straight away.</span></li>
+            </ul>
+          </div>
+          <button class="shot ia-shot" type="button" aria-label="Enlarge information architecture"><img src="../assets/img/stacko-ia.png" alt="Stacko information architecture. The app splits into four tabs. Home: header with help, total balance with a pts/£ switch, balance distribution with Move money, your goals (add, edit, delete, goal reached) and today's missions. Missions: month tabs, month stats, missions by day, and Add a mission (one-off or recurring). Dashboard: tiles, week picker, your progress chart and day's missions, and your goals with goal pace. Rewards: points to spend, your rate, vouchers (Safety net withdrawal, Points boost, Treat share boost, Investment lesson) and investing lessons." loading="lazy"></button>
+        </div>
+        <style>.process-row .ia-shot img { height: auto; object-fit: contain; }</style>
+      </div>
+    </section>
+
+    <!-- 03 Solution -->
+    <section class="cs-section solution">
+      <div class="wrap">
+        <p class="cs-label"><span>03</span>Solution</p>
+        <h2 style="max-width: none">Turn small daily habits into savings you can see.</h2>
+
+        <style>
+          .solution .feature { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; }
+          .solution .feature:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+          .solution .feature .shot:hover { transform: none; box-shadow: none; }
+          @media (max-width: 760px) {
+            .solution .feature, .solution .feature:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+          }
+        </style>
+        <div class="solution-rows">
+          <div class="feature">
+            <div class="feature-text">
+              <h3>Points that reward effort</h3>
+              <p>The total balance shows in points, with a switch to see it in pounds. Each person earns points at their own rate, so a small saver's week counts as much as a big saver's.</p>
+            </div>
+            <button class="shot ratio-hero" type="button" aria-label="Enlarge: points that reward effort"><img src="../assets/img/stacko-sol-points.jpg?v=4" alt="Stacko Home screen showing a 2,400 pts total balance and the balance split between Safety net and Treat pot, next to the Rewards screen with vouchers to spend points on" loading="lazy"></button>
+          </div>
+          <div class="feature">
+            <div class="feature-text">
+              <h3>Missions that pay into two pots</h3>
+              <p>Each mission is a small swap, like packing lunch for work or walking instead of taking the bus, and every one ticked off is an achievement. It adds points and savings to the balance straight away, split between a Safety net and a Treat pot, so people build up their savings while still reaching their goals.</p>
+            </div>
+            <button class="shot ratio-hero" type="button" aria-label="Enlarge: missions that pay into two pots"><img src="../assets/img/stacko-sol-missions.jpg" alt="Stacko Missions screen with ticked daily swaps and their points and savings, next to the balance split between Safety net and Treat pot" loading="lazy"></button>
+          </div>
+          <div class="feature">
+            <div class="feature-text">
+              <h3>Goals with a pace</h3>
+              <p>The dashboard shows the progress of each goal: how much is saved so far, the target date and the daily amount needed to stay on track. A weekly chart tracks the pace day by day, so people can see their effort add up and know at a glance whether the goal will land on time.</p>
+            </div>
+            <button class="shot ratio-hero" type="button" aria-label="Enlarge: goals with a pace"><img src="../assets/img/stacko-sol-goals.jpg" alt="Stacko Dashboard showing weekly progress, next to a goal's daily pace chart and an on-track message" loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next project -->
+    <section class="wrap">
+      <div class="cs-next">
+        <a href="case-01.html">
+          <span class="label">Next Case Study</span>
+          <h2>Invoice History →</h2>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap">
+      <div class="footer-bottom">
+        <span>© 2026 TzuYin</span>
+        <nav aria-label="Footer">
+          <a href="https://www.linkedin.com/in/tzuyin-chen-4210b319b/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="../assets/TzuYin-Chen-CV.pdf" target="_blank" rel="noopener">Resume</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+/* Glass toggle nav
+   - White thumb marks the active item and slides to whichever item is hovered
+   - On Home, the active item follows scroll: Work once the work section is reached,
+     Contact at the footer, nothing at the very top */
+(() => {
+  const nav = document.querySelector('.nav');
+  const thumb = nav && nav.querySelector('.nav-thumb');
+  if (!thumb) return;
+  nav.classList.add('has-thumb');
+
+  const links = [...nav.querySelectorAll('a')];
+  let current = nav.querySelector('a[aria-current]');
+  let hovering = false;
+
+  const moveTo = (a, animate = true) => {
+    links.forEach((l) => l.classList.toggle('is-target', l === a));
+    if (!a) { thumb.classList.remove('is-on'); return; }
+    if (!animate || !thumb.classList.contains('is-on')) thumb.classList.add('no-anim');
+    thumb.style.width = a.offsetWidth + 'px';
+    thumb.style.transform = `translateX(${a.offsetLeft}px)`;
+    thumb.offsetWidth;                 // apply position before re-enabling the slide
+    thumb.classList.remove('no-anim');
+    thumb.classList.add('is-on');
+  };
+
+  const rest = () => { hovering = false; moveTo(current); };
+
+  links.forEach((a) => {
+    a.addEventListener('pointerenter', () => { hovering = true; moveTo(a); });
+    a.addEventListener('focus', () => moveTo(a));
+  });
+  nav.addEventListener('pointerleave', rest);
+  nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) rest(); });
+
+  const place = () => moveTo(current, false);
+  place();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  window.addEventListener('resize', place);
+
+  /* ---------- Scroll-linked active state (Home only) ---------- */
+  const work = document.getElementById('work');
+  const contact = document.getElementById('contact');
+  if (!document.getElementById('hero') || !work) return;
+
+  const byHash = (h) => links.find((l) => (l.getAttribute('href') || '').endsWith(h));
+  const workLink = byHash('#work');
+  const contactLink = byHash('#contact');
+
+  const setActive = (a) => {
+    if (a === current) return;
+    if (current) current.removeAttribute('aria-current');
+    current = a;
+    if (a) a.setAttribute('aria-current', 'location');
+    if (!hovering) moveTo(current);
+  };
+
+  let ticking = false;
+  const spy = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    const atBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 2;
+    if (contact && (atBottom || contact.getBoundingClientRect().top < vh * 0.55)) setActive(contactLink);
+    else if (work.getBoundingClientRect().top < vh * 0.45) setActive(workLink);
+    else setActive(null);
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+  }, { passive: true });
+  spy();
+})();
+
+
+</script>
+  <script>
+/* Case study: click a Solution visual to enlarge it */
+(() => {
+  const shots = document.querySelectorAll('button.shot');
+  if (!shots.length) return;
+
+  let box = null, lastFocus = null;
+
+  const close = () => {
+    if (!box) return;
+    box.classList.remove('is-open');
+    const b = box; box = null;
+    setTimeout(() => b.remove(), 220);
+    document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  };
+
+  const open = (shot) => {
+    lastFocus = shot;
+    box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', shot.getAttribute('aria-label') || 'Enlarged image');
+
+    const stage = document.createElement('div');
+    stage.className = 'lightbox-stage';
+    const img = shot.querySelector('img');
+    if (img) {
+      const big = img.cloneNode();
+      big.removeAttribute('loading');
+      stage.appendChild(big);
+    } else {
+      const ph = document.createElement('div');
+      ph.className = 'ph-box';
+      ph.textContent = shot.textContent.trim();
+      stage.appendChild(ph);
+    }
+
+    const btn = document.createElement('button');
+    btn.className = 'lightbox-close';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Close');
+    btn.textContent = '×';
+    btn.addEventListener('click', close);
+
+    box.append(stage, btn);
+    box.addEventListener('click', (e) => { if (e.target === box || e.target === stage) close(); });
+    document.body.appendChild(box);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => box && box.classList.add('is-open'));
+    btn.focus();
+  };
+
+  shots.forEach((s) => s.addEventListener('click', () => open(s)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
+
+</script>
+<script>if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.cs-hero video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });</script>
+  <style>
+    /* Logo gets a white circle once the page scrolls */
+    .site-header.is-scrolled .brand {
+      background: #ffffff;
+      border-color: rgba(17, 17, 17, 0.06);
+      box-shadow: 0 8px 24px -12px rgba(17, 17, 17, 0.22);
+    }
+  </style>
+  <script>
+    (() => {
+      const header = document.querySelector('.site-header');
+      if (!header) return;
+      const update = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    })();
+  </script>
+<style>
+  /* Page transition: content fades out, then the new content fades in, on every navigation click */
+  @keyframes page-fade { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    main, .site-footer { animation: page-fade .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+    html.is-leaving main, html.is-leaving .site-footer { opacity: 0; transition: opacity .2s ease; animation: none; }
+  }
+</style>
+<script>
+  (() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    const replay = () => {
+      document.querySelectorAll('main, .site-footer').forEach((el) => {
+        el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+      });
+    };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.target && a.target !== '_self') return;
+      if (a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin) return;
+      if (/\.(pdf|jpg|png|mp4)$/i.test(url.pathname)) return;
+      if (url.pathname === location.pathname) {
+        /* Same page (Work, About): fade out, jump to the section, fade back in */
+        /* No section (the logo): go back to the top of the page */
+        const id = decodeURIComponent(url.hash.slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (id && !target) return;
+        e.preventDefault();
+        root.classList.add('is-leaving');
+        setTimeout(() => {
+          if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'instant' });
+          history.pushState(null, '', url.pathname + url.hash);
+          root.classList.remove('is-leaving');
+          replay();
+        }, 200);
+        return;
+      }
+      e.preventDefault();
+      root.classList.add('is-leaving');
+      setTimeout(() => { location.href = url.href; }, 200);
+    });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('is-leaving'); });
+  })();
+</script>
+
+
+<style>
+  /* ===== Mature preview: black and white with one neutral tone; quieter type, background and motion ===== */
+  :root { --pink: #dedbd5; --butter: #dedbd5; --mint: #dedbd5; --lilac: #dedbd5; --sky: #dedbd5; --peach: #dedbd5; --coral: #dedbd5; }
+  ::selection { background: #2a2a2a; color: #ffffff; }
+  .logo-dot { fill: currentColor; }
+  html {
+    background-image:
+      linear-gradient(rgba(17, 17, 17, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 17, 0.03) 1px, transparent 1px) !important;
+    background-size: 48px 48px !important;
+  }
+</style>
+
+<style>
+  /* ===== Preview accent: one colour, dusty purple #7d5e82, for highlights and small details only ===== */
+  :root { --accent: #7d5e82; --pink: #7d5e82; --butter: #7d5e82; --mint: #7d5e82; --lilac: #7d5e82; --sky: #7d5e82; --peach: #7d5e82; --coral: #7d5e82; }
+  ::selection { background: var(--accent); color: #ffffff; }
+  .logo-dot { fill: var(--accent) !important; }
+  .nav a:hover, .nav a.is-target { color: var(--accent); }
+  .link-arrow { border-bottom-color: var(--accent); }
+  .link-arrow:hover { color: var(--accent); }
+  .footer-cta .email { border-bottom-color: var(--accent); background-image: linear-gradient(var(--tint, rgba(125, 94, 130, 0.18)), var(--tint, rgba(125, 94, 130, 0.18))); }
+  .footer-cta .email:hover { color: var(--accent); }
+  .footer-bottom a:hover { color: var(--accent); }
+  .work-card:hover h3, .cs-next a:hover h2 { text-decoration-color: var(--accent); color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline-color: var(--accent); }
+  .hero-strip a:hover { color: var(--accent); }
+</style>
+
+</body>
+
+</html>
