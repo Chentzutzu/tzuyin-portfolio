@@ -82,7 +82,7 @@
       pts.push([4 + (end - 4) * Math.pow(t, 1.15), -66 + (low + 66) * t]);
     }
     const accent = k === 2 || k === 9;                    /* one accent streak each side */
-    strands.push({ pts, w: accent ? 8 : 2.9, c: accent ? ACCENT : PAPER });
+    strands.push({ pts, w: 2.9, c: PAPER });   /* white strands only */
   });
   for (const s of [-1, 1]) {
     for (let k = 0; k < 4; k++) {                         /* crown shine: a few fine lines falling from the parting */
@@ -92,7 +92,7 @@
         const lat = -80 + (low + 80) * t;
         pts.push([s * (end * Math.pow(t, 0.35) + 3), lat]);
       }
-      strands.push({ pts, shine: true, w: k === 2 ? 5.5 : rnd(1.8, 2.8), c: k === 2 ? ACCENT : PAPER });
+      strands.push({ pts, shine: true, w: rnd(1.8, 2.8), c: PAPER });
     }
   }
   strands.forEach((s) => { s.el = add(head, 'path', { fill: s.c }); });
