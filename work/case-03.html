@@ -7,8 +7,8 @@
   <meta name="claude:search" content="Portfolio case study about designing a conversational AI assistant that guides business customers through a multi-step journey: bulk meter-reading submission. Shows problem, process and solution with results cards and feature sections.">
   <meta name="description" content="Case study: a conversational AI assistant that carries business customers through multi-task journeys.">
   <link rel="canonical" href="https://www.tzuyinportfolio.com/work/case-03.html">
-  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/svg+xml" href="../assets/img/icon.svg">
+  <link rel="icon" href="../favicon.ico?v=2" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/svg+xml" href="../assets/img/icon.svg?v=2">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -990,19 +990,21 @@ div.shot:hover { transform: none; box-shadow: none; }
 </style>
 
 <style>
-  /* ===== Preview accent: one colour, dusty purple #7d5e82, for highlights and small details only ===== */
-  :root { --accent: #7d5e82; --pink: #7d5e82; --butter: #7d5e82; --mint: #7d5e82; --lilac: #7d5e82; --sky: #7d5e82; --peach: #7d5e82; --coral: #7d5e82; }
+  /* ===== Accent pair from an autumn beech: maple red #8b2a1e and moss green #355e22 ===== */
+  :root { --accent: #8b2a1e; --accent-2: #355e22; --pink: #355e22; --butter: #355e22; --mint: #355e22; --lilac: #355e22; --sky: #355e22; --peach: #355e22; --coral: #355e22; }   /* red leads (hovers, links, logo dot, underlines); green supports (small details: plane, dots, quote rules, focus) */
   ::selection { background: var(--accent); color: #ffffff; }
   .logo-dot { fill: var(--accent) !important; }
   .nav a:hover, .nav a.is-target { color: var(--accent); }
   .link-arrow { border-bottom-color: var(--accent); }
   .link-arrow:hover { color: var(--accent); }
-  .footer-cta .email { border-bottom-color: var(--accent); background-image: linear-gradient(var(--tint, rgba(125, 94, 130, 0.18)), var(--tint, rgba(125, 94, 130, 0.18))); }
+  .footer-cta .email { border-bottom-color: var(--accent); background-image: linear-gradient(var(--tint, rgba(139, 42, 30, 0.14)), var(--tint, rgba(139, 42, 30, 0.14))); }
   .footer-cta .email:hover { color: var(--accent); }
   .footer-bottom a:hover { color: var(--accent); }
   .work-card:hover h3, .cs-next a:hover h2 { text-decoration-color: var(--accent); color: var(--accent); }
-  a:focus-visible, button:focus-visible { outline-color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline-color: var(--accent-2); }
   .hero-strip a:hover { color: var(--accent); }
+  /* no dot before the section labels */
+  .cs-label::before { display: none !important; }
 </style>
 
 </body>

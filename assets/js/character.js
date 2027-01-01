@@ -11,7 +11,7 @@
   /* ---------- Settings ---------- */
   const TURN = 27, DOWN = 29, UP = 25, ROLL = 2;          /* furthest angles, in degrees */
   const CX = 490, CY = 335, A = 285, B = 268;             /* head centre and radii */
-  const INK = '#111111', PAPER = '#ffffff', ACCENT = '#7d5e82';
+  const INK = '#111111', PAPER = '#ffffff', ACCENT = '#8b2a1e', MOSS = '#355e22';   /* maple red for hair streaks, mouth and underlines; moss green for the pencil and plait ties */
   const EASE = 0.12;
 
   /* ---------- Helpers ---------- */
@@ -134,7 +134,7 @@
       }
       return b;
     });
-    add(end, 'rect', { x: -13, y: -6, width: 26, height: 14, rx: 6, fill: ACCENT, stroke: INK, 'stroke-width': 4 });
+    add(end, 'rect', { x: -13, y: -6, width: 26, height: 14, rx: 6, fill: MOSS, stroke: INK, 'stroke-width': 4 });
     g.appendChild(end);
     return { g, beads, end };
   };
@@ -292,7 +292,7 @@
     const p = add(pen, 'g', { transform: 'scale(1.05)' });
     add(p, 'path', { d: 'M0 0L-13 -34L13 -34Z', fill: PAPER });
     add(p, 'path', { d: 'M0 0L-5 -13L5 -13Z', fill: INK, 'stroke-width': 3 });
-    add(p, 'path', { d: 'M-13 -34L13 -34L13 -138L-13 -138Z', fill: ACCENT });
+    add(p, 'path', { d: 'M-13 -34L13 -34L13 -138L-13 -138Z', fill: MOSS });
     add(p, 'path', { d: 'M-4 -40L-4 -134', fill: 'none', 'stroke-width': 2.5 });
     add(p, 'path', { d: 'M-13 -138L13 -138L13 -156Q0 -166 -13 -156Z', fill: PAPER });
     const fist = add(armSvg, 'g');
